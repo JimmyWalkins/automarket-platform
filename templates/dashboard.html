@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AutoMarket - Fully Automated Marketing Platform</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; background: #f5f7fa; }
+        .header { background: #1a73e8; color: white; padding: 20px; }
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .stat { font-size: 2em; font-weight: bold; color: #1a73e8; }
+        table { width: 100%; border-collapse: collapse; background: white; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        .nav { background: white; padding: 10px 20px; border-bottom: 1px solid #ddd; }
+        .nav a { margin-right: 20px; text-decoration: none; color: #1a73e8; font-weight: 500; }
+        .form-section { background: white; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        button { background: #1a73e8; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; }
+        input, textarea { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>AutoMarket Platform</h1>
+        <p>Lead Generation • Auto Responder • Sales Closer • SEO • Website Builder • Google Ads</p>
+    </div>
+    <div class="nav">
+        <a href="/">Dashboard</a>
+        <a href="#leads">Leads</a>
+        <a href="#seo">SEO</a>
+        <a href="#website">Website Builder</a>
+        <a href="#ads">Ads Maker</a>
+        <a href="#generate">Lead Generator</a>
+    </div>
+    <div class="container">
+        <div class="cards">
+            <div class="card">
+                <div class="stat">{{ total_leads }}</div>
+                <div>Total Leads</div>
+            </div>
+            <div class="card">
+                <div class="stat">{{ closed }}</div>
+                <div>Closed Deals</div>
+            </div>
+            <div class="card">
+                <div class="stat">{{ (closed / total_leads * 100) | round(1) if total_leads else 0 }}%</div>
+                <div>Close Rate</div>
+            </div>
+        </div>
+
+        <h2 id="leads">Recent Leads</h2>
+        <table>
+            <tr><th>ID</th><th>Name</th><th>Email</th><th>Status</th><th>Score</th></tr>
+            {% for lead in leads %}
+            <tr>
+                <td>{{ lead[0] }}</td>
+                <td>{{ lead[1] }}</td>
+                <td>{{ lead[2] }}</td>
+                <td>{{ lead[6] }}</td>
+                <td>{{ lead[7] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <div class="form-section" id="generate">
+            <h2>Lead Generator</h2>
+            <form action="/leads/generate" method="post">
+                <input name="keyword" placeholder="Target keyword / industry" required>
+                <input name="location" placeholder="Location" value="US">
+                <input name="count" type="number" value="10" min="1" max="50">
+                <button type="submit">Generate Leads</button>
+            </form>
+        </div>
+
+        <div class="form-section" id="seo">
+            <h2>SEO Optimizer</h2>
+            <form action="/seo/optimize" method="post">
+                <input name="keyword" placeholder="Primary keyword" required>
+                <textarea name="content" rows="6" placeholder="Page content to optimize..." required></textarea>
+                <button type="submit">Optimize</button>
+            </form>
+        </div>
+
+        <div class="form-section" id="website">
+            <h2>Website Builder</h2>
+            <form action="/website/generate" method="post">
+                <input name="business_name" placeholder="Business Name" required>
+                <textarea name="description" rows="4" placeholder="Business description..." required></textarea>
+                <input name="cta" placeholder="Call to Action" value="Get Started">
+                <button type="submit">Generate Website</button>
+            </form>
+        </div>
+
+        <div class="form-section" id="ads">
+            <h2>Google Ads Maker</h2>
+            <form action="/ads/generate" method="post">
+                <input name="product" placeholder="Product / Service" required>
+                <textarea name="benefits" rows="3" placeholder="Key benefits..." required></textarea>
+                <button type="submit">Generate Ads</button>
+            </form>
+        </div>
+
+        <div class="form-section">
+            <h2>Add Lead Manually</h2>
+            <form id="addLead">
+                <input name="name" placeholder="Name" required>
+                <input name="email" type="email" placeholder="Email" required>
+                <input name="phone" placeholder="Phone">
+                <input name="company" placeholder="Company">
+                <button type="submit">Add Lead & Auto-Respond</button>
+            </form>
+        </div>
+    </div>
+    <script>
+        document.getElementById('addLead').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = new FormData(e.target);
+            const data = Object.fromEntries(form);
+            const res = await fetch('/leads', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            alert('Lead added! Score: ' + result.score + '\nAuto-response sent.');
+            location.reload();
+        });
+    </script>
+</body>
+</html>
